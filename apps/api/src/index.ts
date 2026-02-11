@@ -1,6 +1,8 @@
 import express from "express";
 import cors from "cors";
+import "dotenv/config";
 import { healthRouter } from "./routes/health.routes";
+import { connectDB } from "./db";
 
 const app = express();
 
@@ -11,6 +13,18 @@ app.use(healthRouter);
 
 const PORT = process.env.PORT || 4000;
 
-app.listen(PORT, () => {
-  console.log(`API running on http://localhost:${PORT}`);
+async function start() {
+  const mongoUri = process.env.MONGODB_URI;
+  if (!mongoUri) throw new Error("MONGODB_URI no está definido en .env");
+
+  await connectDB(mongoUri);
+
+  app.listen(PORT, () => {
+    console.log(`API running on http://localhost:${PORT}`);
+  });
+}
+
+start().catch((err) => {
+  console.error("Error al arrancar la API:", err);
+  process.exit(1);
 });
