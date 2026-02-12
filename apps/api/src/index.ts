@@ -5,6 +5,7 @@ import { healthRouter } from "./routes/health.routes";
 import { connectDB } from "./db";
 import { authRouter } from "./routes/auth.routes";
 import { usersRouter } from "./routes/users.routes";
+import { coachRouter } from "./routes/coach.routes";
 
 
 
@@ -16,6 +17,7 @@ app.use(express.json());
 app.use(healthRouter);
 app.use(authRouter);
 app.use(usersRouter);
+app.use(coachRouter);
 
 
 
