@@ -85,3 +85,26 @@ export async function listCoachBookings(req: Request, res: Response) {
     return res.status(500).json({ message: "Error listando bookings" });
   }
 }
+
+// Cliente cancela reserva
+export async function cancelMyBooking(req: AuthRequest, res: Response) {
+  try {
+    const clientUserId = req.user?.sub;
+    if (!clientUserId) return res.status(401).json({ message: "No autenticado" });
+
+    const { id } = req.params;
+
+    const booking = await Booking.findOneAndUpdate(
+      { _id: id, clientUserId, status: "confirmed" },
+      { status: "cancelled" },
+      { new: true }
+    );
+
+    if (!booking) return res.status(404).json({ message: "Reserva no encontrada" });
+
+    return res.json({ booking });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Error cancelando reserva" });
+  }
+}

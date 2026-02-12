@@ -12,6 +12,7 @@ import { bookingsRouter } from "./routes/bookings.routes";
 
 
 
+
 const app = express();
 
 app.use(cors());

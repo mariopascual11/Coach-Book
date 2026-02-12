@@ -3,6 +3,8 @@ import type { AuthRequest } from "../middleware/auth.middleware";
 import { AvailabilityRule } from "../models/AvailabilityRule";
 import { Service } from "../models/Service";
 import { parseISO, getDay, addMinutes, format } from "date-fns";
+import { Booking } from "../models/Booking";
+
 
 function toMinutes(hhmm: string) {
   const [h, m] = hhmm.split(":").map(Number);
@@ -91,7 +93,13 @@ export async function getSlots(req: Request, res: Response) {
       }
     }
 
-    return res.json({ date, serviceId, coachUserId, slots });
+    const reserved = await Booking.find({ coachUserId, date, status: "confirmed" }).select("start end -_id");
+    const reservedStarts = new Set(reserved.map((b) => b.start));
+
+    const availableSlots = slots.filter((s) => !reservedStarts.has(s.start));
+
+    return res.json({ date, serviceId, coachUserId, slots: availableSlots });
+
   } catch (err) {
     console.error(err);
     return res.status(500).json({ message: "Error generando slots" });
