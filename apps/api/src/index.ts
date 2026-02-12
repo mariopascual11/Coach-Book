@@ -3,6 +3,8 @@ import cors from "cors";
 import "dotenv/config";
 import { healthRouter } from "./routes/health.routes";
 import { connectDB } from "./db";
+import { authRouter } from "./routes/auth.routes";
+
 
 const app = express();
 
@@ -10,6 +12,8 @@ app.use(cors());
 app.use(express.json());
 
 app.use(healthRouter);
+app.use(authRouter);
+
 
 const PORT = process.env.PORT || 4000;
 
