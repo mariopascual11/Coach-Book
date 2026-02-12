@@ -4,6 +4,8 @@ import "dotenv/config";
 import { healthRouter } from "./routes/health.routes";
 import { connectDB } from "./db";
 import { authRouter } from "./routes/auth.routes";
+import { usersRouter } from "./routes/users.routes";
+
 
 
 const app = express();
@@ -13,6 +15,8 @@ app.use(express.json());
 
 app.use(healthRouter);
 app.use(authRouter);
+app.use(usersRouter);
+
 
 
 const PORT = process.env.PORT || 4000;
