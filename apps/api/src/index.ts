@@ -7,7 +7,7 @@ import { authRouter } from "./routes/auth.routes";
 import { usersRouter } from "./routes/users.routes";
 import { coachRouter } from "./routes/coach.routes";
 import { servicesRouter } from "./routes/services.routes";
-
+import { availabilityRouter } from "./routes/availability.routes";
 
 
 
@@ -21,6 +21,7 @@ app.use(authRouter);
 app.use(usersRouter);
 app.use(coachRouter);
 app.use(servicesRouter);
+app.use(availabilityRouter);
 
 
 const PORT = process.env.PORT || 4000;
