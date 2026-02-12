@@ -6,6 +6,8 @@ import { connectDB } from "./db";
 import { authRouter } from "./routes/auth.routes";
 import { usersRouter } from "./routes/users.routes";
 import { coachRouter } from "./routes/coach.routes";
+import { servicesRouter } from "./routes/services.routes";
+
 
 
 
@@ -18,7 +20,7 @@ app.use(healthRouter);
 app.use(authRouter);
 app.use(usersRouter);
 app.use(coachRouter);
-
+app.use(servicesRouter);
 
 
 const PORT = process.env.PORT || 4000;
