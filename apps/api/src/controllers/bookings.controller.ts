@@ -1,0 +1,87 @@
+import type { Response, Request } from "express";
+import { Service } from "../models/Service";
+import { AvailabilityRule } from "../models/AvailabilityRule";
+import { Booking } from "../models/Booking";
+import { parseISO, getDay } from "date-fns";
+import type { AuthRequest } from "../middleware/auth.middleware";
+
+function toMinutes(hhmm: string) {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function isSlotWithinRanges(start: string, end: string, ranges: { start: string; end: string }[]) {
+  const s = toMinutes(start);
+  const e = toMinutes(end);
+  return ranges.some((r) => toMinutes(r.start) <= s && e <= toMinutes(r.end));
+}
+
+// Cliente reserva
+export async function createBooking(req: AuthRequest, res: Response) {
+  try {
+    const clientUserId = req.user?.sub;
+    if (!clientUserId) return res.status(401).json({ message: "No autenticado" });
+
+    const { coachUserId, serviceId, date, start } = req.body as {
+      coachUserId?: string;
+      serviceId?: string;
+      date?: string;   // YYYY-MM-DD
+      start?: string;  // HH:mm
+    };
+
+    if (!coachUserId || !serviceId || !date || !start) {
+      return res.status(400).json({ message: "coachUserId, serviceId, date y start son obligatorios" });
+    }
+
+    const service = await Service.findById(serviceId);
+    if (!service) return res.status(404).json({ message: "Servicio no encontrado" });
+
+    // Calcular end según duración
+    const startMin = toMinutes(start);
+    const endMin = startMin + service.durationMinutes;
+    const end = `${String(Math.floor(endMin / 60)).padStart(2, "0")}:${String(endMin % 60).padStart(2, "0")}`;
+
+    // Comprobar disponibilidad
+    const rule = await AvailabilityRule.findOne({ coachUserId });
+    if (!rule) return res.status(404).json({ message: "Coach sin disponibilidad" });
+
+    const day = getDay(parseISO(date)); // 0..6
+    const ranges = (rule.weekly as any)?.get?.(String(day)) ?? (rule.weekly as any)?.[String(day)] ?? [];
+
+    if (!isSlotWithinRanges(start, end, ranges)) {
+      return res.status(400).json({ message: "Slot fuera de disponibilidad" });
+    }
+
+    const existing = await Booking.findOne({ coachUserId, date, start, status: "confirmed" });
+    if (existing) return res.status(409).json({ message: "Ese slot ya está reservado" });
+
+    const booking = await Booking.create({
+      coachUserId,
+      clientUserId,
+      serviceId,
+      date,
+      start,
+      end,
+      status: "confirmed"
+    });
+
+    return res.status(201).json({ booking });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Error creando booking" });
+  }
+}
+
+// Coach agenda por fecha
+export async function listCoachBookings(req: Request, res: Response) {
+  try {
+    const { coachUserId, date } = req.query as { coachUserId?: string; date?: string };
+    if (!coachUserId || !date) return res.status(400).json({ message: "coachUserId y date son obligatorios" });
+
+    const bookings = await Booking.find({ coachUserId, date, status: "confirmed" }).sort({ start: 1 });
+    return res.json({ bookings });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Error listando bookings" });
+  }
+}
