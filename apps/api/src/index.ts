@@ -12,7 +12,6 @@ import { bookingsRouter } from "./routes/bookings.routes";
 import { publicRouter } from "./routes/public.routes";
 
 
-
 const app = express();
 
 app.use(cors());

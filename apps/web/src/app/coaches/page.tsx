@@ -34,6 +34,7 @@ export default async function CoachesPage() {
                   ))}
                 </div>
               </Card.Body>
+
               <Card.Footer className="bg-white">
                 <Link href={`/coaches/${c.userId}`} className="text-decoration-none">
                   Ver perfil →
