@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { Container, Button, Row, Col, Card } from "react-bootstrap";
 
 export default function HomePage() {
@@ -13,17 +12,12 @@ export default function HomePage() {
             Encuentra entrenadores, elige un servicio y reserva un hueco disponible en segundos.
           </p>
          <div className="d-flex gap-2 mt-4">
-            <Link href="/coaches" passHref legacyBehavior>
-              <Button variant="primary">
-                Ver entrenadores
-              </Button>
-            </Link>
-
-            <Link href="/auth/register" passHref legacyBehavior>
-              <Button variant="outline-secondary">
-                Crear cuenta
-              </Button>
-            </Link>
+            <Button variant="primary" href="/coaches">
+              Ver entrenadores
+            </Button>
+            <Button variant="outline-secondary" href="/auth/register">
+              Crear cuenta
+            </Button>
           </div>
         </Col>
 
