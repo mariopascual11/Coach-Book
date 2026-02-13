@@ -1,9 +1,13 @@
 "use client";
 
+import { useMemo } from "react";
+import { clearToken, getToken } from "@/lib/auth";
 import Link from "next/link";
 import { Container, Nav, Navbar } from "react-bootstrap";
 
 export default function AppNavbar() {
+ const hasToken = useMemo(() => !!getToken(), []);
+
   return (
     <Navbar expand="lg" bg="dark" data-bs-theme="dark">
       <Container>
@@ -20,12 +24,27 @@ export default function AppNavbar() {
           </Nav>
 
           <Nav>
-            <Nav.Link as={Link} href="/auth/login">
-              Login
-            </Nav.Link>
-            <Nav.Link as={Link} href="/auth/register">
-              Registro
-            </Nav.Link>
+            {hasToken ? (
+              <Nav.Link
+                    href="#"
+                    onClick={(e) => {
+                        e.preventDefault();
+                        clearToken();
+                        window.location.href = "/";
+                    }}
+                    >
+                    Cerrar sesión
+                </Nav.Link>
+            ) : (
+              <>
+                <Nav.Link as={Link} href="/auth/login">
+                  Login
+                </Nav.Link>
+                <Nav.Link as={Link} href="/auth/register">
+                  Registro
+                </Nav.Link>
+              </>
+            )}
           </Nav>
         </Navbar.Collapse>
       </Container>
