@@ -9,7 +9,7 @@ import { coachRouter } from "./routes/coach.routes";
 import { servicesRouter } from "./routes/services.routes";
 import { availabilityRouter } from "./routes/availability.routes";
 import { bookingsRouter } from "./routes/bookings.routes";
-
+import { publicRouter } from "./routes/public.routes";
 
 
 
@@ -25,6 +25,14 @@ app.use(coachRouter);
 app.use(servicesRouter);
 app.use(availabilityRouter);
 app.use(bookingsRouter);
+app.use(publicRouter);
+app.use(
+  cors({
+    origin: ["http://localhost:3000"],
+    credentials: true
+  })
+);
+
 
 
 const PORT = process.env.PORT || 4000;
