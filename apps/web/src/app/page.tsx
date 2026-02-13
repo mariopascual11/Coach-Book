@@ -1,65 +1,76 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import Link from "next/link";
+import { Container, Button, Row, Col, Card } from "react-bootstrap";
+
+export default function HomePage() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <Container>
+      <Row className="align-items-center py-5">
+        <Col lg={7}>
+          <h1 className="display-5 fw-bold">Reserva sesiones con tu entrenador</h1>
+          <p className="lead text-secondary mt-3">
+            Encuentra entrenadores, elige un servicio y reserva un hueco disponible en segundos.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+         <div className="d-flex gap-2 mt-4">
+            <Link href="/coaches" passHref legacyBehavior>
+              <Button variant="primary">
+                Ver entrenadores
+              </Button>
+            </Link>
+
+            <Link href="/auth/register" passHref legacyBehavior>
+              <Button variant="outline-secondary">
+                Crear cuenta
+              </Button>
+            </Link>
+          </div>
+        </Col>
+
+        <Col lg={5} className="mt-4 mt-lg-0">
+          <Card>
+            <Card.Body>
+              <Card.Title className="fw-semibold">Demo</Card.Title>
+              <Card.Text className="text-secondary mb-0">
+                Próximo paso: listado real de entrenadores desde la API.
+              </Card.Text>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+
+      <Row className="g-3 pb-5">
+        <Col md={4}>
+          <Card className="h-100">
+            <Card.Body>
+              <Card.Title>Servicios</Card.Title>
+              <Card.Text className="text-secondary">
+                Sesiones de 30–90 min, precios y descripción.
+              </Card.Text>
+            </Card.Body>
+          </Card>
+        </Col>
+        <Col md={4}>
+          <Card className="h-100">
+            <Card.Body>
+              <Card.Title>Disponibilidad</Card.Title>
+              <Card.Text className="text-secondary">
+                Horarios semanales y slots generados automáticamente.
+              </Card.Text>
+            </Card.Body>
+          </Card>
+        </Col>
+        <Col md={4}>
+          <Card className="h-100">
+            <Card.Body>
+              <Card.Title>Reservas</Card.Title>
+              <Card.Text className="text-secondary">
+                Reserva, evita solapes y cancela cuando lo necesites.
+              </Card.Text>
+            </Card.Body>
+          </Card>
+        </Col>
+      </Row>
+    </Container>
   );
 }
