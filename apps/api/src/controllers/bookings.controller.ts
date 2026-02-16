@@ -118,9 +118,46 @@ export async function listMyBookings(req: AuthRequest, res: Response) {
     const clientUserId = req.user?.sub;
     if (!clientUserId) return res.status(401).json({ message: "No autenticado" });
 
-    const bookings = await Booking.find({ clientUserId })
-      .sort({ createdAt: -1 })
-      .limit(50);
+    const bookings = await Booking.aggregate([
+      { $match: { clientUserId: new (require("mongoose").Types.ObjectId)(clientUserId) } },
+      { $sort: { createdAt: -1 } },
+      { $limit: 50 },
+
+      {
+        $lookup: {
+          from: "services",
+          localField: "serviceId",
+          foreignField: "_id",
+          as: "service"
+        }
+      },
+      { $unwind: { path: "$service", preserveNullAndEmptyArrays: true } },
+
+      {
+        $lookup: {
+          from: "coachprofiles",
+          localField: "coachUserId",
+          foreignField: "userId",
+          as: "coachProfile"
+        }
+      },
+      { $unwind: { path: "$coachProfile", preserveNullAndEmptyArrays: true } },
+
+      {
+        $project: {
+          coachUserId: 1,
+          serviceId: 1,
+          date: 1,
+          start: 1,
+          end: 1,
+          status: 1,
+          createdAt: 1,
+
+          coachDisplayName: "$coachProfile.displayName",
+          serviceTitle: "$service.title"
+        }
+      }
+    ]);
 
     return res.json({ bookings });
   } catch (err) {
