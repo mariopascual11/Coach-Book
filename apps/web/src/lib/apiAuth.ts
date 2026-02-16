@@ -68,4 +68,27 @@ export async function apiAuthDelete<T>(path: string): Promise<T> {
 
   return data as T;
 }
+
+export async function apiAuthPut<T>(path: string, body: unknown): Promise<T> {
+  const token = getToken();
+  if (!token) throw new Error("No autenticado");
+
+  const res = await fetch(`${API_URL}${path}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+    body: JSON.stringify(body)
+  });
+
+  const data = (await parseJson(res)) as ApiError;
+
+  if (!res.ok) {
+    throw new Error(data.message ?? `PUT ${path} failed: ${res.status}`);
+  }
+
+  return data as T;
+}
+
     

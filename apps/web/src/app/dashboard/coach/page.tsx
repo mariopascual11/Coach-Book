@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { Container, Spinner } from "react-bootstrap";
 import { fetchMe, type MeUser } from "@/lib/me";
 import ServicesManager from "@/components/ServicesManager";
+import AvailabilityManager from "@/components/AvailabilityManager";
+import CoachProfileManager from "@/components/CoachProfileManager";
+
 
 export default function CoachDashboardPage() {
   const router = useRouter();
@@ -37,7 +40,9 @@ export default function CoachDashboardPage() {
   <Container className="py-3">
     <h1 className="h3 fw-bold">Panel Coach</h1>
     <div className="text-secondary mb-3">{me.email}</div>
+    <CoachProfileManager />
     <ServicesManager />
+    <AvailabilityManager />
   </Container>
     );
 }

@@ -10,7 +10,7 @@ import { servicesRouter } from "./routes/services.routes";
 import { availabilityRouter } from "./routes/availability.routes";
 import { bookingsRouter } from "./routes/bookings.routes";
 import { publicRouter } from "./routes/public.routes";
-
+import { coachProfileRouter } from "./routes/coachProfile.routes";
 
 const app = express();
 
@@ -25,6 +25,7 @@ app.use(servicesRouter);
 app.use(availabilityRouter);
 app.use(bookingsRouter);
 app.use(publicRouter);
+app.use(coachProfileRouter);
 app.use(
   cors({
     origin: ["http://localhost:3000"],
