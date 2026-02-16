@@ -1,13 +1,43 @@
 import type { Request, Response } from "express";
 import { CoachProfile } from "../models/CoachProfile";
 import { Service } from "../models/Service";
+import { Types } from "mongoose";
+
 
 export async function listCoaches(_req: Request, res: Response) {
   try {
-    const coaches = await CoachProfile.find()
-      .select("userId displayName bio location languages")
-      .sort({ createdAt: -1 })
-      .limit(50);
+    const coaches = await CoachProfile.aggregate([
+      {
+        $lookup: {
+          from: "services",
+          localField: "userId",
+          foreignField: "coachUserId",
+          as: "services"
+        }
+      },
+      {
+        $addFields: {
+          servicesCount: { $size: "$services" }
+        }
+      },
+      {
+        $match: {
+          servicesCount: { $gt: 0 }
+        }
+      },
+      {
+        $project: {
+          userId: 1,
+          displayName: 1,
+          bio: 1,
+          location: 1,
+          languages: 1,
+          servicesCount: 1
+        }
+      },
+      { $sort: { servicesCount: -1 } },
+      { $limit: 50 }
+    ]);
 
     return res.json({ coaches });
   } catch (err) {
@@ -19,6 +49,7 @@ export async function listCoaches(_req: Request, res: Response) {
 export async function getCoachById(req: Request, res: Response) {
   try {
     const { id } = req.params;
+    if (!id || id === "undefined") return res.status(400).json({ message: "id inválido" });
 
     const coach = await CoachProfile.findOne({ userId: id }).select("userId displayName bio location languages");
     if (!coach) return res.status(404).json({ message: "Coach no encontrado" });
