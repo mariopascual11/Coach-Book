@@ -7,7 +7,7 @@ import { fetchMe, type MeUser } from "@/lib/me";
 import ServicesManager from "@/components/ServicesManager";
 import AvailabilityManager from "@/components/AvailabilityManager";
 import CoachProfileManager from "@/components/CoachProfileManager";
-
+import CoachAgenda from "@/components/CoachAgenda";
 
 export default function CoachDashboardPage() {
   const router = useRouter();
@@ -43,6 +43,7 @@ export default function CoachDashboardPage() {
     <CoachProfileManager />
     <ServicesManager />
     <AvailabilityManager />
+    <CoachAgenda />
   </Container>
     );
 }

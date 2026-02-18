@@ -4,6 +4,7 @@ import { AvailabilityRule } from "../models/AvailabilityRule";
 import { Booking } from "../models/Booking";
 import { parseISO, getDay } from "date-fns";
 import type { AuthRequest } from "../middleware/auth.middleware";
+import { Types } from "mongoose";
 
 function toMinutes(hhmm: string) {
   const [h, m] = hhmm.split(":").map(Number);
@@ -113,15 +114,32 @@ export async function cancelMyBooking(req: AuthRequest, res: Response) {
 }
 
 // Cliente lista sus reservas
-export async function listMyBookings(req: AuthRequest, res: Response) {
+export async function listCoachBookingsByDate(req: any, res: any) {
   try {
-    const clientUserId = req.user?.sub;
-    if (!clientUserId) return res.status(401).json({ message: "No autenticado" });
+    const coachUserId = req.user?.sub;
+    if (!coachUserId) return res.status(401).json({ message: "No autenticado" });
+
+    const { date } = req.query as { date?: string };
+    if (!date) return res.status(400).json({ message: "date es obligatorio" });
 
     const bookings = await Booking.aggregate([
-      { $match: { clientUserId: new (require("mongoose").Types.ObjectId)(clientUserId) } },
-      { $sort: { createdAt: -1 } },
-      { $limit: 50 },
+      {
+        $match: {
+          coachUserId: new Types.ObjectId(coachUserId),
+          date
+        }
+      },
+      { $sort: { start: 1 } },
+
+      {
+        $lookup: {
+          from: "users",
+          localField: "clientUserId",
+          foreignField: "_id",
+          as: "client"
+        }
+      },
+      { $unwind: { path: "$client", preserveNullAndEmptyArrays: true } },
 
       {
         $lookup: {
@@ -134,26 +152,14 @@ export async function listMyBookings(req: AuthRequest, res: Response) {
       { $unwind: { path: "$service", preserveNullAndEmptyArrays: true } },
 
       {
-        $lookup: {
-          from: "coachprofiles",
-          localField: "coachUserId",
-          foreignField: "userId",
-          as: "coachProfile"
-        }
-      },
-      { $unwind: { path: "$coachProfile", preserveNullAndEmptyArrays: true } },
-
-      {
         $project: {
-          coachUserId: 1,
-          serviceId: 1,
           date: 1,
           start: 1,
           end: 1,
           status: 1,
-          createdAt: 1,
-
-          coachDisplayName: "$coachProfile.displayName",
+          clientUserId: 1,
+          serviceId: 1,
+          clientEmail: "$client.email",
           serviceTitle: "$service.title"
         }
       }
@@ -162,6 +168,6 @@ export async function listMyBookings(req: AuthRequest, res: Response) {
     return res.json({ bookings });
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ message: "Error listando mis reservas" });
+    return res.status(500).json({ message: "Error cargando agenda" });
   }
 }
