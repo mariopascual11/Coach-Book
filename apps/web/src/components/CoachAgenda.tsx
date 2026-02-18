@@ -12,6 +12,8 @@ type Booking = {
   status: "confirmed" | "cancelled";
   clientUserId: string;
   serviceId: string;
+  clientEmail?: string;
+  serviceTitle?: string;
 };
 
 export default function CoachAgenda() {
@@ -71,14 +73,11 @@ export default function CoachAgenda() {
               className="d-flex justify-content-between align-items-start"
             >
               <div>
-                <div className="fw-semibold">
-                  {b.start} - {b.end}
+                <div className="text-secondary small">
+                Cliente: {b.clientEmail ?? b.clientUserId}
                 </div>
                 <div className="text-secondary small">
-                  Cliente: {b.clientUserId}
-                </div>
-                <div className="text-secondary small">
-                  Servicio: {b.serviceId}
+                Servicio: {b.serviceTitle ?? b.serviceId}
                 </div>
               </div>
 
