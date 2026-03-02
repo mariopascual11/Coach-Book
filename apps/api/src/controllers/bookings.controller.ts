@@ -157,4 +157,59 @@ export async function cancelMyBooking(req: AuthRequest, res: Response) {
   }
 }
 
+export async function listMyBookings(req: AuthRequest, res: Response) {
+  try {
+    const clientUserId = req.user?.sub;
+    if (!clientUserId) return res.status(401).json({ message: "No autenticado" });
+
+    const bookings = await Booking.aggregate([
+      {
+        $match: {
+          clientUserId: new Types.ObjectId(clientUserId)
+        }
+      },
+      { $sort: { createdAt: -1 } },
+
+      {
+        $lookup: {
+          from: "coachprofiles",
+          localField: "coachUserId",
+          foreignField: "userId",
+          as: "coachProfile"
+        }
+      },
+      { $unwind: { path: "$coachProfile", preserveNullAndEmptyArrays: true } },
+
+      {
+        $lookup: {
+          from: "services",
+          localField: "serviceId",
+          foreignField: "_id",
+          as: "service"
+        }
+      },
+      { $unwind: { path: "$service", preserveNullAndEmptyArrays: true } },
+
+      {
+        $project: {
+          date: 1,
+          start: 1,
+          end: 1,
+          status: 1,
+          coachUserId: 1,
+          serviceId: 1,
+          createdAt: 1,
+          coachDisplayName: "$coachProfile.displayName",
+          serviceTitle: "$service.title"
+        }
+      }
+    ]);
+
+    return res.json({ bookings });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Error listando reservas del cliente" });
+  }
+}
+
 export const listCoachBookingsByDate = listCoachBookings;
