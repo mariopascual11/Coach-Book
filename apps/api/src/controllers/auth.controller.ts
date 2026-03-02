@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { User } from "../models/User";
+import { CoachProfile } from "../models/CoachProfile";
 
 function signToken(userId: string, role: string) {
   const secret = process.env.JWT_SECRET;
@@ -12,10 +13,11 @@ function signToken(userId: string, role: string) {
 
 export async function register(req: Request, res: Response) {
   try {
-    const { email, password, role } = req.body as {
+    const { email, password, role, coachProfile } = req.body as {
       email?: string;
       password?: string;
       role?: "coach" | "client";
+      coachProfile?: { displayName?: string; bio?: string; location?: string; languages?: string[] };
     };
 
     if (!email || !password || !role) {
@@ -28,9 +30,32 @@ export async function register(req: Request, res: Response) {
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await User.create({ email, passwordHash, role });
 
+    if (role === "coach") {
+      const displayName = coachProfile?.displayName?.trim() || user.email.split("@")[0];
+
+      await CoachProfile.updateOne(
+        { userId: user._id },
+        {
+          $set: {
+            userId: user._id,
+            displayName,
+            bio: coachProfile?.bio ?? "",
+            location: coachProfile?.location ?? "",
+            languages: Array.isArray(coachProfile?.languages) ? coachProfile!.languages : ["es"]
+          }
+        },
+        { upsert: true }
+      );
+    }
+
     const token = signToken(user._id.toString(), user.role);
     return res.status(201).json({ token, user: { id: user._id, email: user.email, role: user.role } });
-  } catch (err) {
+  } catch (err: unknown) {
+    const e = err as { code?: number };
+    if (e?.code === 11000) {
+      return res.status(409).json({ message: "El email ya está registrado" });
+    }
+
     console.error(err);
     return res.status(500).json({ message: "Error en register" });
   }

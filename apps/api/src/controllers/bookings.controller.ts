@@ -82,51 +82,12 @@ export async function listCoachBookings(req: AuthRequest, res: Response) {
     const { date } = req.query as { date?: string };
     if (!date) return res.status(400).json({ message: "date es obligatorio" });
 
-    const bookings = await Booking.find({ coachUserId, date, status: "confirmed" }).sort({ start: 1 });
-    return res.json({ bookings });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Error listando agenda del coach" });
-  }
-}
-
-// Cliente cancela reserva
-export async function cancelMyBooking(req: AuthRequest, res: Response) {
-  try {
-    const clientUserId = req.user?.sub;
-    if (!clientUserId) return res.status(401).json({ message: "No autenticado" });
-
-    const { id } = req.params;
-
-    const booking = await Booking.findOneAndUpdate(
-      { _id: id, clientUserId, status: "confirmed" },
-      { status: "cancelled" },
-      { new: true }
-    );
-
-    if (!booking) return res.status(404).json({ message: "Reserva no encontrada" });
-
-    return res.json({ booking });
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ message: "Error cancelando reserva" });
-  }
-}
-
-// Cliente lista sus reservas
-export async function listCoachBookingsByDate(req: any, res: any) {
-  try {
-    const coachUserId = req.user?.sub;
-    if (!coachUserId) return res.status(401).json({ message: "No autenticado" });
-
-    const { date } = req.query as { date?: string };
-    if (!date) return res.status(400).json({ message: "date es obligatorio" });
-
     const bookings = await Booking.aggregate([
       {
         $match: {
           coachUserId: new Types.ObjectId(coachUserId),
-          date
+          date,
+          status: "confirmed"
         }
       },
       { $sort: { start: 1 } },
@@ -168,6 +129,32 @@ export async function listCoachBookingsByDate(req: any, res: any) {
     return res.json({ bookings });
   } catch (err) {
     console.error(err);
-    return res.status(500).json({ message: "Error cargando agenda" });
+    return res.status(500).json({ message: "Error listando agenda del coach" });
   }
 }
+
+
+// Cliente cancela reserva
+export async function cancelMyBooking(req: AuthRequest, res: Response) {
+  try {
+    const clientUserId = req.user?.sub;
+    if (!clientUserId) return res.status(401).json({ message: "No autenticado" });
+
+    const { id } = req.params;
+
+    const booking = await Booking.findOneAndUpdate(
+      { _id: id, clientUserId, status: "confirmed" },
+      { status: "cancelled" },
+      { new: true }
+    );
+
+    if (!booking) return res.status(404).json({ message: "Reserva no encontrada" });
+
+    return res.json({ booking });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Error cancelando reserva" });
+  }
+}
+
+export const listCoachBookingsByDate = listCoachBookings;
