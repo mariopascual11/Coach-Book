@@ -54,11 +54,7 @@ export default function CoachAgenda() {
         <Form className="d-flex gap-2 align-items-end">
           <Form.Group>
             <Form.Label>Fecha</Form.Label>
-            <Form.Control
-              type="date"
-              value={date}
-              onChange={(e) => setDate(e.target.value)}
-            />
+            <Form.Control type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </Form.Group>
 
           <Button onClick={load} disabled={loading}>
@@ -73,11 +69,16 @@ export default function CoachAgenda() {
               className="d-flex justify-content-between align-items-start"
             >
               <div>
-                <div className="text-secondary small">
-                Cliente: {b.clientEmail ?? b.clientUserId}
+                <div className="fw-semibold">
+                  🕒 {b.start} - {b.end}
                 </div>
+
                 <div className="text-secondary small">
-                Servicio: {b.serviceTitle ?? b.serviceId}
+                  Cliente: {b.clientEmail ?? b.clientUserId}
+                </div>
+
+                <div className="text-secondary small">
+                  Servicio: {b.serviceTitle ?? b.serviceId}
                 </div>
               </div>
 
@@ -89,9 +90,7 @@ export default function CoachAgenda() {
         </ListGroup>
 
         {!loading && bookings.length === 0 && date ? (
-          <div className="text-secondary mt-2">
-            No hay reservas para esta fecha.
-          </div>
+          <div className="text-secondary mt-2">No hay reservas para esta fecha.</div>
         ) : null}
 
         {loading ? (
